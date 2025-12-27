@@ -13,7 +13,7 @@ class EmailChannel:
     """Email notification handler."""
     
     @staticmethod
-    def send(recipient_email, title, message, notification_type='info', html_message=None):
+    def send(recipient_email, title, message, notification_type='info', html_message=None, link=None):
         """
         Send an email notification.
         
@@ -23,6 +23,7 @@ class EmailChannel:
             message: Plain text email body (fallback)
             notification_type: Type of notification (info, warning, success, error)
             html_message: Optional HTML version of the message
+            link: Optional link to include in the email
             
         Returns:
             bool: True if sent successfully, False otherwise
@@ -40,15 +41,17 @@ class EmailChannel:
             
             # Plain text version (always include as fallback)
             text_body = f"{title}\n\n{message}"
+            if link:
+                text_body += f"\n\nView details: {link}"
             msg.attach(MIMEText(text_body, 'plain'))
             
             # HTML version
             if html_message:
                 # Use custom HTML if provided
-                html_body = EmailChannel._wrap_custom_html(html_message, title, notification_type)
+                html_body = EmailChannel._wrap_custom_html(html_message, title, notification_type, link)
             else:
                 # Use default branded template
-                html_body = EmailChannel._create_default_html(title, message, notification_type)
+                html_body = EmailChannel._create_default_html(title, message, notification_type, link)
             
             msg.attach(MIMEText(html_body, 'html'))
             
@@ -67,7 +70,7 @@ class EmailChannel:
             return False
     
     @staticmethod
-    def _create_default_html(title, message, notification_type):
+    def _create_default_html(title, message, notification_type, link=None):
         """Create default branded HTML email template."""
         # Type-specific colors
         type_colors = {
@@ -82,6 +85,18 @@ class EmailChannel:
         import html
         safe_message = html.escape(message).replace('\n', '<br>')
         safe_title = html.escape(title)
+        
+        button_html = ""
+        if link:
+            button_html = f"""
+            <tr>
+                <td style="padding: 0 40px 30px;">
+                    <a href="{link}" style="display: inline-block; padding: 12px 24px; background-color: {border_color}; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                        View Details
+                    </a>
+                </td>
+            </tr>
+            """
         
         return f"""
         <!DOCTYPE html>
@@ -112,6 +127,8 @@ class EmailChannel:
                                     </p>
                                 </td>
                             </tr>
+                            
+                            {button_html}
                             
                             <!-- Footer -->
                             <tr>
@@ -144,10 +161,24 @@ class EmailChannel:
         """
     
     @staticmethod
-    def _wrap_custom_html(custom_html, title, notification_type):
+    def _wrap_custom_html(custom_html, title, notification_type, link=None):
         """Wrap custom HTML in Nolofication branded container."""
         import html
         safe_title = html.escape(title)
+        
+        button_html = ""
+        if link:
+            button_html = f"""
+            <table width="600" cellpadding="0" cellspacing="0" style="margin-top: 20px;">
+                <tr>
+                    <td style="text-align: center;">
+                        <a href="{link}" style="display: inline-block; padding: 12px 24px; background-color: #00C853; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+            </table>
+            """
         
         return f"""
         <!DOCTYPE html>
@@ -168,6 +199,8 @@ class EmailChannel:
                                 </td>
                             </tr>
                         </table>
+                        
+                        {button_html}
                         
                         <!-- Nolofication Footer -->
                         <table width="600" cellpadding="0" cellspacing="0" style="margin-top: 20px;">
@@ -196,7 +229,7 @@ class WebPushChannel:
     """Web Push notification handler."""
     
     @staticmethod
-    def send(subscription_info, title, message, notification_type='info'):
+    def send(subscription_info, title, message, notification_type='info', link=None):
         """
         Send a web push notification.
         
@@ -205,6 +238,7 @@ class WebPushChannel:
             title: Notification title
             message: Notification body
             notification_type: Type of notification
+            link: Optional link to include in the notification
             
         Returns:
             bool: True if sent successfully, False otherwise
@@ -214,13 +248,18 @@ class WebPushChannel:
             return False
         
         try:
-            payload = json.dumps({
+            payload_data = {
                 'title': title,
                 'body': message,
                 'type': notification_type,
                 'icon': '/icon-192x192.png',
                 'badge': '/badge-96x96.png'
-            })
+            }
+            
+            if link:
+                payload_data['data'] = {'url': link}
+                
+            payload = json.dumps(payload_data)
             
             webpush(
                 subscription_info=subscription_info,
@@ -246,7 +285,7 @@ class DiscordChannel:
     """Discord notification handler."""
     
     @staticmethod
-    def send_dm(user_id, title, message, notification_type='info'):
+    def send_dm(user_id, title, message, notification_type='info', link=None):
         """
         Send a Discord DM notification.
         
@@ -255,6 +294,7 @@ class DiscordChannel:
             title: Notification title
             message: Notification message
             notification_type: Type of notification
+            link: Optional link to include in the notification
             
         Returns:
             bool: True if sent successfully, False otherwise
@@ -309,6 +349,9 @@ class DiscordChannel:
                 },
                 'timestamp': None  # Discord will use current time
             }
+            
+            if link:
+                embed['url'] = link
             
             message_response = requests.post(
                 f'https://discord.com/api/v10/channels/{channel_id}/messages',
@@ -383,7 +426,7 @@ class WebhookChannel:
     """Generic webhook notification handler."""
     
     @staticmethod
-    def send(webhook_url, title, message, notification_type='info', site_name=None):
+    def send(webhook_url, title, message, notification_type='info', site_name=None, link=None):
         """
         Send a generic webhook notification.
         
@@ -393,6 +436,7 @@ class WebhookChannel:
             message: Notification message
             notification_type: Type of notification
             site_name: Name of the site sending the notification
+            link: Optional link to include in the notification
             
         Returns:
             bool: True if sent successfully, False otherwise
@@ -405,6 +449,9 @@ class WebhookChannel:
                 'site': site_name,
                 'timestamp': None  # Will be set by server
             }
+            
+            if link:
+                payload['url'] = link
             
             response = requests.post(
                 webhook_url,

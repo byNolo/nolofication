@@ -202,6 +202,7 @@ class NoloficationService:
         message: str,
         notification_type: str = 'info',
         category: str = None,
+        target_url: str = None,
         html_message: Optional[str] = None,
         metadata: Optional[dict] = None
     ) -> dict:
@@ -214,6 +215,7 @@ class NoloficationService:
             message: Plain text message (fallback)
             notification_type: 'info', 'success', 'warning', or 'error'
             category: Category key (e.g., 'reminders', 'updates')
+            target_url: URL to redirect user to
             html_message: Optional HTML version of message
             metadata: Optional additional data
         
@@ -231,6 +233,9 @@ class NoloficationService:
         
         if category:
             payload['category'] = category
+            
+        if target_url:
+            payload['target_url'] = target_url
         
         if html_message:
             payload['html_message'] = html_message
@@ -258,6 +263,7 @@ class NoloficationService:
         message: str,
         notification_type: str = 'info',
         category: str = None,
+        target_url: str = None,
         html_message: Optional[str] = None,
         metadata: Optional[dict] = None
     ) -> dict:
@@ -273,6 +279,9 @@ class NoloficationService:
         
         if category:
             payload['category'] = category
+            
+        if target_url:
+            payload['target_url'] = target_url
         
         if html_message:
             payload['html_message'] = html_message
@@ -320,6 +329,7 @@ class NoloficationService {
         message, 
         type = 'info', 
         category = null,
+        targetUrl = null,
         htmlMessage = null, 
         metadata = null 
     }) {
@@ -333,6 +343,7 @@ class NoloficationService {
         };
         
         if (category) payload.category = category;
+        if (targetUrl) payload.target_url = targetUrl;
         if (htmlMessage) payload.html_message = htmlMessage;
         if (metadata) payload.metadata = metadata;
         
@@ -358,6 +369,7 @@ class NoloficationService {
         message, 
         type = 'info', 
         category = null,
+        targetUrl = null,
         htmlMessage = null, 
         metadata = null 
     }) {
@@ -367,6 +379,13 @@ class NoloficationService {
             user_ids: userIds,
             title,
             message,
+            type
+        };
+        
+        if (category) payload.category = category;
+        if (targetUrl) payload.target_url = targetUrl;
+        if (htmlMessage) payload.html_message = htmlMessage;
+        if (metadata) payload.metadata = metadata;
             type
         };
         
@@ -424,6 +443,7 @@ def register_user(email, username):
         message=f"Hi {username}, thanks for joining! Get started by exploring our features.",
         notification_type='success',
         category='updates',  # Maps to your 'updates' category
+        target_url=f"https://{site_name}.com/dashboard",
         html_message=f"""
             <h2>Welcome to {site_name}!</h2>
             <p>Hi <strong>{username}</strong>,</p>
@@ -448,6 +468,7 @@ def notify_post_interaction(post_owner_id, actor_name, action):
         user_id=post_owner_id,
         title=f"New {action} on your post",
         message=f"{actor_name} {action} your post",
+        target_url=f"https://yoursite.com/posts/{post.id}",
         notification_type='info',
         category='social',  # Will be delivered per user's 'social' schedule
         metadata={
@@ -467,6 +488,7 @@ def send_task_reminder(user_id, task_title, due_date):
         user_id=user_id,
         title="Task Reminder",
         message=f"Don't forget: {task_title} is due {due_date}",
+        target_url=f"https://yoursite.com/tasks/{task.id}",
         notification_type='warning',
         category='reminders',  # Delivered daily at user's preferred time
         metadata={
@@ -492,7 +514,8 @@ def send_weekly_digest():
             message="Here's what happened this week",
             notification_type='info',
             category='digest',  # User controls weekly timing
-            html_message=digest_html
+            html_message=digest_html,
+            target_url="https://myapp.com/digest/weekly"
         )
 ```
 

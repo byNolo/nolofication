@@ -88,6 +88,7 @@
 - [x] Multi-channel delivery
 - [x] Delivery status reporting
 - [x] Failed delivery tracking
+- [x] Smart Link Tree (intermediate page for actions)
 
 ### 👨‍💼 Admin Features
 

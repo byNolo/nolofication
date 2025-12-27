@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.jsx';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -12,6 +12,7 @@ const REDIRECT_URI = window.location.origin + '/auth/callback';
 export default function Login() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, loading: authLoading } = useAuth();
   const [error, setError] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -68,8 +69,10 @@ export default function Login() {
       localStorage.setItem('auth_token', loginData.token);
       await login(loginData.token);
 
-      // Redirect to home
-      navigate('/');
+      // Redirect to saved URL or home
+      const returnUrl = sessionStorage.getItem('return_url') || '/';
+      sessionStorage.removeItem('return_url');
+      navigate(returnUrl);
     } catch (err) {
       console.error('Login error:', err);
       setError(err.message || 'An error occurred during login');
@@ -79,6 +82,11 @@ export default function Login() {
   };
 
   const handleLogin = () => {
+    // Save return URL if present
+    if (location.state?.from?.pathname) {
+      sessionStorage.setItem('return_url', location.state.from.pathname);
+    }
+
     // Generate random state for CSRF protection
     const state = Math.random().toString(36).substring(7);
     sessionStorage.setItem('oauth_state', state);

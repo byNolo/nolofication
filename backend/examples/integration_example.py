@@ -23,7 +23,7 @@ class NoloficationClient:
         self.site_id = site_id
         self.api_key = api_key
     
-    def send_notification(self, user_id, title, message, notification_type='info'):
+    def send_notification(self, user_id, title, message, notification_type='info', target_url=None):
         """
         Send a notification to a single user.
         
@@ -32,6 +32,7 @@ class NoloficationClient:
             title: Notification title
             message: Notification message
             notification_type: Type ('info', 'success', 'warning', 'error')
+            target_url: Optional URL to redirect user to
             
         Returns:
             dict: Response from the API
@@ -44,6 +45,9 @@ class NoloficationClient:
             'message': message,
             'type': notification_type
         }
+        
+        if target_url:
+            payload['target_url'] = target_url
         
         headers = {
             'X-API-Key': self.api_key,
@@ -58,7 +62,7 @@ class NoloficationClient:
             print(f"Failed to send notification: {e}")
             return None
     
-    def send_bulk_notification(self, user_ids, title, message, notification_type='info'):
+    def send_bulk_notification(self, user_ids, title, message, notification_type='info', target_url=None):
         """
         Send a notification to multiple users.
         
@@ -67,6 +71,7 @@ class NoloficationClient:
             title: Notification title
             message: Notification message
             notification_type: Type ('info', 'success', 'warning', 'error')
+            target_url: Optional URL to redirect user to
             
         Returns:
             dict: Response from the API with delivery status
@@ -79,6 +84,9 @@ class NoloficationClient:
             'message': message,
             'type': notification_type
         }
+        
+        if target_url:
+            payload['target_url'] = target_url
         
         headers = {
             'X-API-Key': self.api_key,

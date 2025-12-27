@@ -153,7 +153,7 @@ class NotificationService:
     
     @staticmethod
     def send_notification(user, site, title, message, notification_type='info', 
-                         category_key=None, html_message=None, metadata=None):
+                         category_key=None, html_message=None, metadata=None, target_url=None):
         """
         Send a notification to a user across enabled channels OR queue it for scheduled delivery.
         
@@ -166,6 +166,7 @@ class NotificationService:
             category_key: Optional category key for scheduling
             html_message: Optional HTML version of message (for email)
             metadata: Optional additional data (dict)
+            target_url: Optional URL to redirect user to
             
         Returns:
             dict: Status of delivery or queuing
@@ -184,7 +185,8 @@ class NotificationService:
                 notification_type=notification_type,
                 category_key=category_key,
                 metadata_json=json.dumps(metadata) if metadata else None,
-                scheduled_for=scheduled_time
+                scheduled_for=scheduled_time,
+                target_url=target_url
             )
             db.session.add(pending)
             db.session.commit()
@@ -198,12 +200,12 @@ class NotificationService:
         # Send immediately
         return NotificationService._dispatch_notification(
             user, site, title, message, notification_type,
-            category_key=category_key, html_message=html_message
+            category_key=category_key, html_message=html_message, target_url=target_url
         )
     
     @staticmethod
     def _dispatch_notification(user, site, title, message, notification_type='info',
-                               category_key=None, html_message=None):
+                               category_key=None, html_message=None, target_url=None):
         """
         Internal method to actually dispatch a notification across channels.
         
@@ -215,10 +217,36 @@ class NotificationService:
             notification_type: Type of notification
             category_key: Optional category key
             html_message: Optional HTML version
+            target_url: Optional URL to redirect user to
             
         Returns:
             dict: Status of each channel delivery attempt
         """
+        # Fallback to site URL if target_url is not provided
+        if not target_url and site.url:
+            target_url = site.url
+
+        # Create notification record first to get ID
+        notification = Notification(
+            user_id=user.id,
+            site_id=site.id,
+            title=title,
+            message=message,
+            notification_type=notification_type,
+            category_key=category_key,
+            target_url=target_url,
+            sent_via_email=False,
+            sent_via_web_push=False,
+            sent_via_discord=False,
+            sent_via_webhook=False
+        )
+        db.session.add(notification)
+        db.session.commit()
+        
+        # Generate link tree URL
+        frontend_url = current_app.config.get('FRONTEND_URL', 'https://nolofication.bynolo.ca')
+        link_tree_url = f"{frontend_url}/n/{notification.id}"
+
         # Get user preferences
         prefs = NotificationService.get_user_preferences(user, site)
         
@@ -237,7 +265,8 @@ class NotificationService:
                 title,
                 message,
                 notification_type,
-                html_message=html_message
+                html_message=html_message,
+                link=link_tree_url
             )
         
         # Send via web push
@@ -249,7 +278,8 @@ class NotificationService:
                         subscription.to_dict(),
                         title,
                         message,
-                        notification_type
+                        notification_type,
+                        link=link_tree_url
                     )
                     if result:
                         status['web_push'] = True
@@ -264,7 +294,8 @@ class NotificationService:
                     prefs['discord_user_id'],
                     title,
                     message,
-                    notification_type
+                    notification_type,
+                    link=link_tree_url
                 )
         
         # Send via webhook
@@ -274,30 +305,23 @@ class NotificationService:
                 title,
                 message,
                 notification_type,
-                site.name
+                site.name,
+                link=link_tree_url
             )
         
-        # Log the notification
-        notification = Notification(
-            user_id=user.id,
-            site_id=site.id,
-            title=title,
-            message=message,
-            notification_type=notification_type,
-            category_key=category_key,
-            sent_via_email=status['email'],
-            sent_via_web_push=status['web_push'],
-            sent_via_discord=status['discord'],
-            sent_via_webhook=status['webhook']
-        )
-        db.session.add(notification)
+        # Update the notification log
+        notification.sent_via_email = status['email']
+        notification.sent_via_web_push = status['web_push']
+        notification.sent_via_discord = status['discord']
+        notification.sent_via_webhook = status['webhook']
+        
         db.session.commit()
         
         return status
     
     @staticmethod
     def send_bulk_notification(site, user_ids, title, message, notification_type='info', 
-                              category_key=None, html_message=None, metadata=None):
+                              category_key=None, html_message=None, metadata=None, target_url=None):
         """
         Send a notification to multiple users.
         
@@ -310,6 +334,7 @@ class NotificationService:
             category_key: Optional category key for scheduling
             html_message: Optional HTML version of message
             metadata: Optional additional data
+            target_url: Optional URL to redirect user to
             
         Returns:
             dict: Summary of delivery results
@@ -336,7 +361,8 @@ class NotificationService:
             try:
                 status = NotificationService.send_notification(
                     user, site, title, message, notification_type,
-                    category_key=category_key, html_message=html_message, metadata=metadata
+                    category_key=category_key, html_message=html_message, metadata=metadata,
+                    target_url=target_url
                 )
                 
                 if status.get('status') == 'scheduled':

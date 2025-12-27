@@ -48,6 +48,9 @@ class Config:
     RATE_LIMIT_ENABLED = os.getenv('RATE_LIMIT_ENABLED', 'true').lower() == 'true'
     RATE_LIMIT_STORAGE_URL = os.getenv('RATE_LIMIT_STORAGE_URL', 'memory://')
     
+    # Frontend
+    FRONTEND_URL = os.getenv('FRONTEND_URL', 'https://nolofication.bynolo.ca')
+    
     # Admin
     ADMIN_API_KEY = os.getenv('ADMIN_API_KEY', 'admin-key-change-in-production')
     

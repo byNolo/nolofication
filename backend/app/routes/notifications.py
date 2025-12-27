@@ -1,8 +1,8 @@
 """Notification sending routes."""
 from flask import Blueprint, request, jsonify, current_app
 from app import db, limiter
-from app.models import User, Site, PendingNotification
-from app.utils.auth import require_site_auth
+from app.models import User, Site, PendingNotification, Notification
+from app.utils.auth import require_site_auth, require_auth
 from app.services.notification_service import NotificationService
 from datetime import datetime
 
@@ -43,6 +43,7 @@ def send_notification(site, site_id):
     category_key = data.get('category')  # Optional category for scheduling
     html_message = data.get('html_message')
     metadata = data.get('metadata')
+    target_url = data.get('target_url') or data.get('url') or data.get('link')
     
     # Validate notification type
     valid_types = ['info', 'success', 'warning', 'error']
@@ -65,7 +66,8 @@ def send_notification(site, site_id):
         
         results = NotificationService.send_bulk_notification(
             site, user_ids, title, message, notification_type,
-            category_key=category_key, html_message=html_message, metadata=metadata
+            category_key=category_key, html_message=html_message, metadata=metadata,
+            target_url=target_url
         )
         
         return jsonify(results), 200
@@ -81,7 +83,8 @@ def send_notification(site, site_id):
         
         status = NotificationService.send_notification(
             user, site, title, message, notification_type,
-            category_key=category_key, html_message=html_message, metadata=metadata
+            category_key=category_key, html_message=html_message, metadata=metadata,
+            target_url=target_url
         )
         
         return jsonify({
@@ -92,6 +95,18 @@ def send_notification(site, site_id):
     
     else:
         return jsonify({'error': 'Either user_id or user_ids must be provided'}), 400
+
+
+@bp.route('/notifications/<int:notification_id>', methods=['GET'])
+@require_auth
+def get_notification(user, notification_id):
+    """Get a specific notification."""
+    notification = Notification.query.filter_by(id=notification_id, user_id=user.id).first()
+    
+    if not notification:
+        return jsonify({'error': 'Notification not found'}), 404
+    
+    return jsonify(notification.to_dict()), 200
 
 
 @bp.route('/notifications', methods=['GET'])

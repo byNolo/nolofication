@@ -156,11 +156,20 @@ Content-Type: application/json
   "user_id": "keyn-user-id",
   "title": "New Message",
   "message": "You have a new message from Alice!",
-  "type": "info"
+  "type": "info",
+  "target_url": "https://yoursite.com/messages/123"
 }
 ```
 
-**Types:** `info`, `success`, `warning`, `error`
+**Parameters:**
+- `user_id`: KeyN user ID (required, or `user_ids` for bulk)
+- `title`: Notification title (required)
+- `message`: Notification message (required)
+- `type`: Notification type (`info`, `success`, `warning`, `error`)
+- `target_url`: URL to redirect user to (optional, aliases: `url`, `link`)
+- `category`: Category key for scheduling (optional)
+- `html_message`: HTML version of message (optional)
+- `metadata`: Additional JSON data (optional)
 
 **Response:**
 ```json

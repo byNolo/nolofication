@@ -47,7 +47,8 @@ curl -X POST http://localhost:5005/api/sites/myapp/notify \
     "user_id": "keyn-user-id",
     "title": "Hello!",
     "message": "This is a test notification",
-    "type": "info"
+    "type": "info",
+    "target_url": "https://example.com/dashboard"
   }'
 ```
 
@@ -87,7 +88,8 @@ client.send_notification(
     user_id='user123',
     title='New Message',
     message='You have a new message!',
-    notification_type='info'
+    notification_type='info',
+    target_url='https://myapp.com/messages/123'
 )
 
 # Send bulk notification

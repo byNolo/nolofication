@@ -169,6 +169,10 @@ export const updateUserCategoryPreference = async (siteId, categoryKey, payload)
 // Notifications API
 // ============================================
 
+export const getNotification = async (notificationId) => {
+  return apiRequest(`/notifications/${notificationId}`);
+};
+
 export const getNotifications = async (params = {}) => {
   const queryString = new URLSearchParams();
   

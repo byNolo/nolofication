@@ -32,6 +32,7 @@ def register_site():
     
     site_id = data['site_id']
     name = data['name']
+    url = data.get('url')
     description = data.get('description', '')
     creator_keyn_id = data['creator_keyn_id']
     
@@ -47,6 +48,7 @@ def register_site():
     site = Site(
         site_id=site_id,
         name=name,
+        url=url,
         description=description,
         api_key=api_key,
         creator_keyn_id=creator_keyn_id,
@@ -78,6 +80,7 @@ def list_sites(user):
                 'id': site.id,
                 'site_id': site.site_id,
                 'name': site.name,
+                'url': site.url,
                 'description': site.description,
                 'is_active': site.is_active,
                 'is_approved': site.is_approved,
@@ -102,6 +105,7 @@ def get_site(site_id):
     return jsonify({
         'site_id': site.site_id,
         'name': site.name,
+        'url': site.url,
         'description': site.description,
         'created_at': site.created_at.isoformat()
     }), 200
@@ -132,6 +136,7 @@ def list_public_sites():
         'sites': [{
             'site_id': site.site_id,
             'name': site.name,
+            'url': site.url,
             'description': site.description
         } for site in sites]
     }), 200

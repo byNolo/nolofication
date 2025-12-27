@@ -48,6 +48,7 @@ class Site(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     site_id = db.Column(db.String(50), unique=True, nullable=False, index=True)
     name = db.Column(db.String(100), nullable=False)
+    url = db.Column(db.String(500))
     description = db.Column(db.Text)
     api_key = db.Column(db.String(100), unique=True, nullable=False)
     
@@ -186,6 +187,7 @@ class Notification(db.Model):
     message = db.Column(db.Text, nullable=False)
     notification_type = db.Column(db.String(50))  # e.g., 'info', 'warning', 'success'
     category_key = db.Column(db.String(100))  # site-defined category key (e.g., 'reminder')
+    target_url = db.Column(db.String(500))  # URL to redirect user to
     
     # Delivery channels
     sent_via_email = db.Column(db.Boolean, default=False)
@@ -211,6 +213,7 @@ class Notification(db.Model):
             'message': self.message,
             'type': self.notification_type,
             'category': self.category_key,
+            'target_url': self.target_url,
             'site_id': self.site.site_id,
             'site_name': self.site.name,
             'channels': {
@@ -241,6 +244,7 @@ class PendingNotification(db.Model):
     html_message = db.Column(db.Text, nullable=True)
     notification_type = db.Column(db.String(50), default='info')
     category_key = db.Column(db.String(100), nullable=True, index=True)
+    target_url = db.Column(db.String(500))  # URL to redirect user to
     
     # Additional metadata (JSON stored as text)
     metadata_json = db.Column(db.Text, nullable=True)
@@ -269,6 +273,7 @@ class PendingNotification(db.Model):
             'html_message': self.html_message,
             'type': self.notification_type,
             'category': self.category_key,
+            'target_url': self.target_url,
             'scheduled_for': self.scheduled_for.isoformat() if self.scheduled_for else None,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'cancelled_at': self.cancelled_at.isoformat() if self.cancelled_at else None,

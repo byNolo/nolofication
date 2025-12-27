@@ -11,6 +11,7 @@ import Admin from './pages/Admin'
 import AdminSites from './pages/AdminSites'
 import AdminUsers from './pages/AdminUsers'
 import AdminNotifications from './pages/AdminNotifications'
+import NotificationLinkTree from './pages/NotificationLinkTree'
 import ProtectedRoute from './components/ProtectedRoute'
 import './index.css'
 
@@ -31,6 +32,7 @@ function App() {
             <Route path="admin/sites" element={<ProtectedRoute><AdminSites /></ProtectedRoute>} />
             <Route path="admin/users" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
             <Route path="admin/notifications" element={<ProtectedRoute><AdminNotifications /></ProtectedRoute>} />
+            <Route path="n/:id" element={<ProtectedRoute><NotificationLinkTree /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
