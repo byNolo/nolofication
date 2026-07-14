@@ -9,7 +9,7 @@ export default function AdminNotifications() {
   const [loading, setLoading] = useState(true)
   const [total, setTotal] = useState(0)
   const [offset, setOffset] = useState(0)
-  const [selectedSite, setSelectedSite] = useState('')
+  const [selectedSite] = useState('')
   const limit = 50
 
   const isAdmin = user?.keyn_user_id === '1' && user?.username?.toLowerCase() === 'sam'
@@ -18,7 +18,7 @@ export default function AdminNotifications() {
     if (!iso) return 'N/A'
     // Treat naive ISO strings (no timezone) as UTC by appending 'Z' when needed
     let s = iso
-    if (!/[zZ]|[+\-]\d{2}:?\d{2}$/.test(iso)) {
+    if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(iso)) {
       s = iso + 'Z'
     }
     const d = new Date(s)

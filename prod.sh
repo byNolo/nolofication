@@ -60,13 +60,21 @@ source venv/bin/activate
 # Create logs directory if it doesn't exist
 mkdir -p logs
 
+# Ensure gunicorn has a writable logs directory. If existing `logs` files are
+# not writable (e.g., owned by root), fall back to a user-writable `logs_user`.
+LOG_DIR="logs"
+if [ ! -w "$LOG_DIR" ] || ( [ -f "$LOG_DIR/error.log" ] && [ ! -w "$LOG_DIR/error.log" ] ); then
+    mkdir -p logs_user
+    LOG_DIR="logs_user"
+fi
+
 # Start gunicorn in background
 gunicorn \
     --bind 0.0.0.0:5005 \
     --workers 4 \
     --timeout 120 \
-    --access-logfile logs/access.log \
-    --error-logfile logs/error.log \
+    --access-logfile "$LOG_DIR/access.log" \
+    --error-logfile "$LOG_DIR/error.log" \
     --daemon \
     --pid gunicorn.pid \
     "app:create_app()"

@@ -5,8 +5,15 @@ import Card from '../components/Card'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
 import ReactQuill from 'react-quill-new'
+import DOMPurify from 'dompurify'
 import 'quill/dist/quill.snow.css'
 import { getSitesAdmin } from '../utils/api'
+
+const sanitizeHtml = (html) => DOMPurify.sanitize(html, {
+  ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'a', 'code'],
+  ALLOWED_ATTR: ['href', 'target', 'rel'],
+  ALLOW_DATA_ATTR: false,
+})
 
 function BroadcastForm() {
   const { user } = useAuth()
@@ -23,6 +30,8 @@ function BroadcastForm() {
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   const isAdmin = user?.keyn_user_id === '1' && user?.username?.toLowerCase() === 'sam'
+  const previewHtml = sanitizeHtml(htmlMessage || '<em>No HTML provided</em>')
+  const sanitizedHtmlMessage = sanitizeHtml(htmlMessage)
 
   useEffect(() => {
     let mounted = true
@@ -30,7 +39,7 @@ function BroadcastForm() {
       try {
         const data = await getSitesAdmin()
         if (mounted) setSites(data.sites || [])
-      } catch (e) {
+      } catch {
         // ignore - sites list optional
       }
     })()
@@ -49,7 +58,7 @@ function BroadcastForm() {
       setResult(null)
       const token = localStorage.getItem('auth_token')
       const payload = { title, message, type }
-      if (htmlMessage) payload.html_message = htmlMessage
+      if (htmlMessage) payload.html_message = sanitizedHtmlMessage
       if (target === 'site_users' && selectedSite) {
         payload.target = 'site_users'
         payload.site_id = selectedSite
@@ -116,7 +125,7 @@ function BroadcastForm() {
         </div>
         {showPreview && (
           <div className="mt-3 p-3 bg-black/50 rounded border border-border-gray">
-            <div dangerouslySetInnerHTML={{ __html: htmlMessage || '<em>No HTML provided</em>' }} />
+            <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
           </div>
         )}
       </div>
@@ -174,7 +183,7 @@ function BroadcastForm() {
             <div>
               <p className="text-sm font-medium mt-2">HTML Preview:</p>
               <div className="mt-2 p-3 bg-black/50 rounded border border-border-gray">
-                <div dangerouslySetInnerHTML={{ __html: htmlMessage }} />
+                <div dangerouslySetInnerHTML={{ __html: sanitizedHtmlMessage }} />
               </div>
             </div>
           )}

@@ -140,7 +140,7 @@ export default function Preferences() {
           setLinkingDiscord(false)
         }
       })
-    } catch (error) {
+    } catch {
       setSaveMessage({ type: 'error', text: 'Failed to start Discord linking' })
       setTimeout(() => setSaveMessage(null), 3000)
       setLinkingDiscord(false)

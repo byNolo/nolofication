@@ -40,7 +40,7 @@ self.addEventListener('notificationclick', function(event) {
   
   // Open the app
   event.waitUntil(
-    clients.openWindow('/')
+    self.clients.openWindow('/')
   );
 });
 

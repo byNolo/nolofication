@@ -7,6 +7,15 @@ from discord_webhook import DiscordWebhook, DiscordEmbed
 import requests
 from pywebpush import webpush, WebPushException
 import json
+import bleach
+
+
+ALLOWED_EMAIL_HTML_TAGS = [
+    'a', 'b', 'br', 'code', 'em', 'i', 'li', 'ol', 'p', 'strong', 'u', 'ul',
+]
+ALLOWED_EMAIL_HTML_ATTRIBUTES = {
+    'a': ['href', 'rel', 'target'],
+}
 
 
 class EmailChannel:
@@ -88,10 +97,11 @@ class EmailChannel:
         
         button_html = ""
         if link:
+            safe_link = html.escape(link, quote=True)
             button_html = f"""
             <tr>
                 <td style="padding: 0 40px 30px;">
-                    <a href="{link}" style="display: inline-block; padding: 12px 24px; background-color: {border_color}; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                    <a href="{safe_link}" style="display: inline-block; padding: 12px 24px; background-color: {border_color}; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600;">
                         View Details
                     </a>
                 </td>
@@ -165,14 +175,21 @@ class EmailChannel:
         """Wrap custom HTML in Nolofication branded container."""
         import html
         safe_title = html.escape(title)
+        safe_custom_html = bleach.clean(
+            custom_html,
+            tags=ALLOWED_EMAIL_HTML_TAGS,
+            attributes=ALLOWED_EMAIL_HTML_ATTRIBUTES,
+            strip=True,
+        )
         
         button_html = ""
         if link:
+            safe_link = html.escape(link, quote=True)
             button_html = f"""
             <table width="600" cellpadding="0" cellspacing="0" style="margin-top: 20px;">
                 <tr>
                     <td style="text-align: center;">
-                        <a href="{link}" style="display: inline-block; padding: 12px 24px; background-color: #00C853; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600;">
+                        <a href="{safe_link}" style="display: inline-block; padding: 12px 24px; background-color: #00C853; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600;">
                             View Details
                         </a>
                     </td>
@@ -195,7 +212,7 @@ class EmailChannel:
                         <table width="600" cellpadding="0" cellspacing="0">
                             <tr>
                                 <td>
-                                    {custom_html}
+                                    {safe_custom_html}
                                 </td>
                             </tr>
                         </table>

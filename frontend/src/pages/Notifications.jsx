@@ -43,7 +43,7 @@ export default function Notifications() {
     // which causes incorrect offsets. Append 'Z' when there's no timezone
     // designator so Date parses it as UTC.
     let s = String(isoString)
-    if (!/[zZ]|[+\-]\d{2}:?\d{2}$/.test(s)) {
+    if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(s)) {
       s = s + 'Z'
     }
 
@@ -171,7 +171,7 @@ export default function Notifications() {
                         </>
                       )}
                       
-                      {notification.channels && Object.entries(notification.channels).some(([_, sent]) => sent) && (
+                      {notification.channels && Object.values(notification.channels).some(Boolean) && (
                         <>
                           <span className="text-text-white/30">•</span>
                           <div className="flex items-center gap-2">
