@@ -4,9 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
-import ReactQuill from 'react-quill-new'
 import DOMPurify from 'dompurify'
-import 'quill/dist/quill.snow.css'
 import { getSitesAdmin } from '../utils/api'
 
 const sanitizeHtml = (html) => DOMPurify.sanitize(html, {
@@ -109,12 +107,12 @@ function BroadcastForm() {
       <div>
         <label className="text-sm text-gray-300">HTML Message (optional)</label>
         <div className="mt-1">
-          <ReactQuill
-            theme="snow"
+          <textarea
+            className="w-full bg-dark-bg px-3 py-2 rounded border border-border-gray font-mono text-sm"
+            placeholder="<p>HTML message</p>"
+            rows={5}
             value={htmlMessage}
-            onChange={setHtmlMessage}
-            modules={{ toolbar: [['bold','italic','underline'], [{ 'list': 'bullet' }], ['link', 'code'] ] }}
-            formats={[ 'bold','italic','underline','list','link','code' ]}
+            onChange={e => setHtmlMessage(e.target.value)}
           />
         </div>
         <div className="flex items-center gap-3 mt-2">

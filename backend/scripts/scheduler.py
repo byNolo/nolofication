@@ -6,6 +6,7 @@ import os
 import sys
 from datetime import datetime, timedelta
 import time
+import pytz
 
 # Add parent directory to path to import app module
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -19,6 +20,21 @@ from app.models import (
 from app.services.notification_service import NotificationService
 
 app = create_app(os.getenv('FLASK_ENV', 'production'))
+
+
+def should_run_now(frequency, timezone, time_of_day, weekly_day=None):
+    """Return whether a local schedule matches the current minute."""
+    try:
+        local_tz = pytz.timezone(timezone)
+    except pytz.UnknownTimeZoneError:
+        local_tz = pytz.UTC
+
+    now = datetime.now(local_tz)
+    if now.strftime('%H:%M') != time_of_day:
+        return False
+    if frequency == 'weekly':
+        return weekly_day is None or now.weekday() == weekly_day
+    return frequency == 'daily'
 
 
 def dispatch_scheduled_notifications():
